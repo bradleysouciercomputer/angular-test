@@ -40,9 +40,34 @@ export class AppComponent implements OnInit {
   readonly deletingFile = signal<VaultFile | null>(null);
   readonly files = signal<VaultFile[]>([]);
   readonly loading = signal(true);
+  readonly darkMode = signal(false);
 
   ngOnInit(): void {
+    let savedTheme = 'light';
+    try {
+      savedTheme = localStorage.getItem('localvault-theme') ?? 'light';
+    } catch (error) {
+      console.warn('Could not read the saved theme preference', error);
+    }
+    this.applyTheme(savedTheme === 'dark', false);
     void this.loadFiles();
+  }
+
+  toggleTheme(): void {
+    this.applyTheme(!this.darkMode(), true);
+  }
+
+  private applyTheme(isDark: boolean, savePreference: boolean): void {
+    this.darkMode.set(isDark);
+    document.body.classList.toggle('dark-mode', isDark);
+
+    if (savePreference) {
+      try {
+        localStorage.setItem('localvault-theme', isDark ? 'dark' : 'light');
+      } catch (error) {
+        console.warn('Could not save the theme preference', error);
+      }
+    }
   }
 
   private async loadFiles(): Promise<void> {

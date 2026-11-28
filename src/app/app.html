@@ -5,10 +5,23 @@
       <p>Stored locally on this device</p>
     </div>
 
-    <button mat-flat-button color="primary" class="add-button" (click)="triggerFilePicker(filePicker)">
-      <mat-icon>add</mat-icon>
-      Add files
-    </button>
+    <div class="header-actions">
+      <button
+        mat-icon-button
+        type="button"
+        class="theme-button"
+        [attr.aria-label]="darkMode() ? 'Switch to light mode' : 'Switch to dark mode'"
+        [matTooltip]="darkMode() ? 'Light mode' : 'Dark mode'"
+        matTooltipPosition="above"
+        (click)="toggleTheme()"
+      >
+        <mat-icon>{{ darkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
+      <button mat-flat-button color="primary" class="add-button" (click)="triggerFilePicker(filePicker)">
+        <mat-icon>add</mat-icon>
+        Add files
+      </button>
+    </div>
   </header>
 
   <input

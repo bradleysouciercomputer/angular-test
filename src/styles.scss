@@ -1,16 +1,32 @@
-@import '@angular/material/prebuilt-themes/azure-blue.css';
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+  @include mat.theme((
+    color: (
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
 
 html,
 body {
   height: 100%;
   margin: 0;
-  background: #f7f9fc;
+  background: var(--mat-sys-surface);
 }
 
 body {
   font-family: Roboto, 'Helvetica Neue', sans-serif;
-  color: #202124;
+  color: var(--mat-sys-on-surface);
   -webkit-font-smoothing: antialiased;
+}
+
+body.dark-mode {
+  color-scheme: dark;
 }
 
 * {
@@ -41,17 +57,13 @@ input {
   border-radius: 22px !important;
 }
 
-.vault-preview-panel .mat-mdc-dialog-container .mdc-dialog__surface {
-  overflow: hidden;
-}
-
 .mat-mdc-snack-bar-container {
   --mdc-snackbar-container-shape: 12px;
 }
 
 .delete-dialog-message {
   margin: 0;
-  color: #5f6368;
+  color: var(--mat-sys-on-surface-variant);
   font-size: 14px;
   line-height: 1.55;
   overflow-wrap: anywhere;

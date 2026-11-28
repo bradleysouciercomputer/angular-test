@@ -1,8 +1,9 @@
 :host {
   display: block;
   min-height: 100%;
-  background: #fff;
-  color: #202124;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  transition: background-color 160ms ease, color 160ms ease;
 }
 
 .app {
@@ -17,7 +18,7 @@
   justify-content: space-between;
   gap: 20px;
   padding-bottom: 28px;
-  border-bottom: 1px solid #e8eaed;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
 }
 
 .heading h1 {
@@ -26,12 +27,23 @@
   line-height: 1.25;
   font-weight: 500;
   letter-spacing: -.5px;
+  color: var(--mat-sys-on-surface);
 }
 
 .heading p {
   margin: 6px 0 0;
-  color: #70757a;
+  color: var(--mat-sys-on-surface-variant);
   font-size: 13px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-button {
+  color: var(--mat-sys-on-surface-variant);
 }
 
 .add-button {
@@ -64,12 +76,12 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  border-bottom: 1px solid #f0f1f2;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
 }
 
 .file-icon {
   flex: 0 0 auto;
-  color: #70757a;
+  color: var(--mat-sys-on-surface-variant);
   width: 21px;
   height: 21px;
   font-size: 21px;
@@ -89,11 +101,11 @@
   white-space: nowrap;
   font-size: 13px;
   font-weight: 500;
-  color: #303134;
+  color: var(--mat-sys-on-surface);
 }
 
 .file-size {
-  color: #80868b;
+  color: var(--mat-sys-on-surface-variant);
   font-size: 11px;
 }
 
@@ -118,7 +130,7 @@
   min-width: 40px;
   padding: 0;
   line-height: 1;
-  color: #5f6368;
+  color: var(--mat-sys-on-surface-variant);
 }
 
 .file-actions button.mat-mdc-icon-button mat-icon {
@@ -140,7 +152,7 @@
   justify-content: center;
   flex-direction: column;
   gap: 10px;
-  color: #9aa0a6;
+  color: var(--mat-sys-on-surface-variant);
 }
 
 .empty-state mat-icon {
@@ -152,7 +164,7 @@
 .empty-state p,
 .empty-message {
   margin: 0;
-  color: #80868b;
+  color: var(--mat-sys-on-surface-variant);
   font-size: 13px;
 }
 
