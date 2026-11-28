@@ -14,6 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatMenuModule } from '@angular/material/menu';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { LocalFileStore, VaultFile } from './local-file-store.service';
 
@@ -26,7 +27,8 @@ import { LocalFileStore, VaultFile } from './local-file-store.service';
     MatIconModule,
     MatDialogModule,
     MatSnackBarModule,
-    MatTooltipModule
+    MatTooltipModule,
+    MatMenuModule
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -40,8 +42,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
   @ViewChild('deleteDialog') deleteDialog!: TemplateRef<unknown>;
   @ViewChild('previewDialog') previewDialog!: TemplateRef<unknown>;
+  @ViewChild('restoreDialog') restoreDialog!: TemplateRef<unknown>;
 
   readonly deletingFile = signal<VaultFile | null>(null);
+  readonly pendingRestore = signal<VaultFile[] | null>(null);
   readonly files = signal<VaultFile[]>([]);
   readonly loading = signal(true);
   readonly darkMode = signal(false);
@@ -162,6 +166,200 @@ export class AppComponent implements OnInit, OnDestroy {
       console.error('Could not delete local file', error);
       this.snackBar.open('Could not delete this file.', 'Dismiss', { duration: 3500 });
     }
+  }
+
+  async backupFiles(): Promise<void> {
+    try {
+      const storedFiles = await this.store.getFiles();
+      if (storedFiles.length === 0) {
+        this.snackBar.open('There are no files to back up yet.', 'Dismiss', { duration: 2500 });
+        return;
+      }
+
+      const backup = {
+        format: 'localvault-backup',
+        version: 1,
+        createdAt: new Date().toISOString(),
+        files: await Promise.all(storedFiles.map(async file => ({
+          id: file.id,
+          name: file.name,
+          type: file.type,
+          size: file.size,
+          lastModified: file.lastModified,
+          addedAt: file.addedAt,
+          folderId: file.folderId,
+          favorite: file.favorite,
+          trashed: file.trashed,
+          data: await this.blobToBase64(file.blob)
+        })))
+      };
+
+      const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `localvault-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      this.snackBar.open('Backup downloaded', 'Dismiss', { duration: 2500 });
+    } catch (error) {
+      console.error('Could not create LocalVault backup', error);
+      this.snackBar.open('Could not create the backup. Check available memory and try again.', 'Dismiss', { duration: 4500 });
+    }
+  }
+
+  triggerBackupPicker(picker: HTMLInputElement): void {
+    picker.click();
+  }
+
+  async handleBackupInput(event: Event): Promise<void> {
+    const picker = event.target as HTMLInputElement;
+    const source = picker.files?.[0] ?? null;
+    picker.value = '';
+    if (!source) return;
+
+    try {
+      const parsed: unknown = JSON.parse(await source.text());
+      if (!this.isBackupPayload(parsed)) {
+        throw new Error('This file is not a valid LocalVault backup.');
+      }
+
+      const restoredFiles = parsed.files.map(entry => this.decodeBackupFile(entry));
+      if (restoredFiles.length === 0) {
+        this.snackBar.open('This backup does not contain any files.', 'Dismiss', { duration: 3000 });
+        return;
+      }
+
+      this.pendingRestore.set(restoredFiles);
+      const dialogRef = this.dialog.open(this.restoreDialog, {
+        width: '420px',
+        maxWidth: 'calc(100vw - 32px)',
+        autoFocus: 'dialog'
+      });
+
+      dialogRef.afterClosed().subscribe(async (confirmed: unknown) => {
+        const files = this.pendingRestore();
+        this.pendingRestore.set(null);
+        if (confirmed === true && files) {
+          await this.saveRestoredFiles(files);
+        }
+      });
+    } catch (error) {
+      console.error('Could not read LocalVault backup', error);
+      const message = error instanceof Error ? error.message : 'Could not read this backup.';
+      this.snackBar.open(message, 'Dismiss', { duration: 4500 });
+    }
+  }
+
+  private async saveRestoredFiles(files: VaultFile[]): Promise<void> {
+    try {
+      await this.store.saveFiles(files);
+      await this.loadFiles();
+      this.snackBar.open(
+        files.length === 1 ? '1 file restored' : `${files.length} files restored`,
+        'Dismiss',
+        { duration: 3000 }
+      );
+    } catch (error) {
+      console.error('Could not restore LocalVault backup', error);
+      this.snackBar.open('Could not restore the backup. Check available browser storage.', 'Dismiss', { duration: 4500 });
+    }
+  }
+
+  private async blobToBase64(blob: Blob): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result !== 'string') {
+          reject(new Error('Could not read a stored file for backup.'));
+          return;
+        }
+        const separator = reader.result.indexOf(',');
+        resolve(reader.result.slice(separator + 1));
+      };
+      reader.onerror = () => reject(reader.error ?? new Error('Could not read a stored file for backup.'));
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  private isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+  }
+
+  private isBackupPayload(value: unknown): value is { format: 'localvault-backup'; version: 1; files: unknown[] } {
+    return this.isRecord(value) &&
+      value['format'] === 'localvault-backup' &&
+      value['version'] === 1 &&
+      Array.isArray(value['files']);
+  }
+
+  private decodeBackupFile(value: unknown): VaultFile {
+    if (!this.isRecord(value)) {
+      throw new Error('The backup contains an invalid file record.');
+    }
+
+    const id = value['id'];
+    const name = value['name'];
+    const type = value['type'];
+    const size = value['size'];
+    const lastModified = value['lastModified'];
+    const addedAt = value['addedAt'];
+    const folderId = value['folderId'];
+    const favorite = value['favorite'];
+    const trashed = value['trashed'];
+    const data = value['data'];
+
+    if (
+      typeof id !== 'string' || !id ||
+      typeof name !== 'string' ||
+      typeof type !== 'string' ||
+      typeof size !== 'number' || !Number.isSafeInteger(size) || size < 0 ||
+      typeof lastModified !== 'number' || !Number.isFinite(lastModified) ||
+      typeof addedAt !== 'number' || !Number.isFinite(addedAt) ||
+      (folderId !== null && typeof folderId !== 'string') ||
+      typeof favorite !== 'boolean' ||
+      typeof trashed !== 'boolean' ||
+      typeof data !== 'string'
+    ) {
+      throw new Error('The backup contains invalid file information.');
+    }
+
+    let binary: string;
+    try {
+      binary = atob(data);
+    } catch {
+      throw new Error(`The backup data for "${name}" is damaged.`);
+    }
+
+    if (binary.length !== size) {
+      throw new Error(`The backup data for "${name}" is incomplete.`);
+    }
+
+    const parts: Uint8Array[] = [];
+    for (let offset = 0; offset < binary.length; offset += 0x8000) {
+      const segment = binary.slice(offset, offset + 0x8000);
+      const bytes = new Uint8Array(segment.length);
+      for (let index = 0; index < segment.length; index += 1) {
+        bytes[index] = segment.charCodeAt(index);
+      }
+      parts.push(bytes);
+    }
+
+    return {
+      id,
+      name,
+      type: type || 'application/octet-stream',
+      size,
+      lastModified,
+      addedAt,
+      folderId,
+      favorite,
+      trashed,
+      blob: new Blob(parts, { type: type || 'application/octet-stream' })
+    };
   }
 
   openPreview(file: VaultFile): void {
