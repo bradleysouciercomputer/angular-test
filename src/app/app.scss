@@ -108,10 +108,29 @@
   opacity: 1;
 }
 
-.file-actions button {
-  width: 36px;
-  height: 36px;
+.file-actions button.mat-mdc-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  padding: 0;
+  line-height: 1;
   color: #5f6368;
+}
+
+.file-actions button.mat-mdc-icon-button mat-icon {
+  display: block;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  font-size: 20px;
+  line-height: 24px;
+  text-align: center;
+  vertical-align: middle;
 }
 
 .empty-state {

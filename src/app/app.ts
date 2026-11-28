@@ -9,6 +9,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { LocalFileStore, VaultFile } from './local-file-store.service';
 
 @Component({
@@ -18,7 +19,8 @@ import { LocalFileStore, VaultFile } from './local-file-store.service';
     CommonModule,
     MatButtonModule,
     MatIconModule,
-    MatSnackBarModule
+    MatSnackBarModule,
+    MatTooltipModule
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
