@@ -168,7 +168,7 @@ export class AppComponent implements OnInit, OnDestroy {
     if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
 
     this.activePreview.set(file);
-    this.previewText.set('');
+    this.previewText.set(this.isText(file) ? 'Loading preview…' : '');
     this.previewUrl = URL.createObjectURL(file.blob);
     this.previewSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.previewUrl);
 
