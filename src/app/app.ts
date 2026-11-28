@@ -48,8 +48,8 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly activePreview = signal<VaultFile | null>(null);
   readonly previewText = signal('');
 
-  previewUrl: string | null = null;
-  previewSafeUrl: SafeResourceUrl | null = null;
+  previewUrl = '';
+  previewSafeUrl: SafeResourceUrl | string = '';
 
   ngOnDestroy(): void {
     if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
@@ -182,8 +182,8 @@ export class AppComponent implements OnInit, OnDestroy {
 
     dialogRef.afterClosed().subscribe(() => {
       if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
-      this.previewUrl = null;
-      this.previewSafeUrl = null;
+      this.previewUrl = '';
+      this.previewSafeUrl = '';
       this.activePreview.set(null);
       this.previewText.set('');
     });
