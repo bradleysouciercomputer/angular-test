@@ -46,7 +46,14 @@
           <div class="file-row">
             <mat-icon class="file-icon">{{ fileIcon(file) }}</mat-icon>
             <div class="file-details">
-              <span class="file-name" [title]="file.name">{{ file.name }}</span>
+              <button
+                type="button"
+                class="file-name"
+                [attr.aria-label]="'Preview ' + file.name"
+                matTooltip="Preview"
+                matTooltipPosition="above"
+                (click)="openPreview(file)"
+              >{{ file.name }}</button>
               <span class="file-size">{{ formatBytes(file.size) }}</span>
             </div>
             <div class="file-actions">
@@ -89,4 +96,43 @@
     <button mat-button mat-dialog-close>Cancel</button>
     <button mat-flat-button color="warn" [mat-dialog-close]="true">Delete</button>
   </mat-dialog-actions>
+</ng-template>
+
+<ng-template #previewDialog>
+  <div class="preview-header">
+    <div class="preview-heading">
+      <h2 mat-dialog-title>{{ activePreview()?.name }}</h2>
+      <span>{{ activePreview() ? formatBytes(activePreview()!.size) : '' }}</span>
+    </div>
+    <button mat-icon-button type="button" mat-dialog-close aria-label="Close preview">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+  <mat-dialog-content class="preview-content">
+    @if (activePreview(); as file) {
+      @if (isImage(file)) {
+        <img class="preview-image" [src]="previewUrl" [alt]="file.name">
+      } @else if (isPdf(file)) {
+        <iframe class="preview-pdf" [src]="previewSafeUrl" [title]="file.name"></iframe>
+      } @else if (isVideo(file)) {
+        <video class="preview-video" controls [src]="previewUrl"></video>
+      } @else if (isAudio(file)) {
+        <div class="preview-audio">
+          <mat-icon>audio_file</mat-icon>
+          <audio controls [src]="previewUrl"></audio>
+        </div>
+      } @else if (isText(file)) {
+        <pre class="preview-text">{{ previewText() || 'Loading preview…' }}</pre>
+      } @else {
+        <div class="preview-unavailable">
+          <mat-icon>insert_drive_file</mat-icon>
+          <p>Preview isn't available for this file type.</p>
+          <button mat-flat-button color="primary" (click)="downloadFile(file)" mat-dialog-close>
+            <mat-icon>download</mat-icon>
+            Download file
+          </button>
+        </div>
+      }
+    }
+  </mat-dialog-content>
 </ng-template>
