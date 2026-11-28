@@ -74,6 +74,21 @@ export class LocalFileStore {
     return this.request<IDBValidKey>('files', 'readwrite', store => store.put(file));
   }
 
+  saveFiles(files: VaultFile[]): Promise<void> {
+    return this.openDatabase().then(database => new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction('files', 'readwrite');
+      const store = transaction.objectStore('files');
+
+      for (const file of files) {
+        store.put(file);
+      }
+
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error ?? new Error('Could not restore files.'));
+      transaction.onabort = () => reject(transaction.error ?? new Error('The restore operation was interrupted.'));
+    }));
+  }
+
   deleteFile(id: string): Promise<void> {
     return this.request<undefined>('files', 'readwrite', store => store.delete(id)).then(() => undefined);
   }
