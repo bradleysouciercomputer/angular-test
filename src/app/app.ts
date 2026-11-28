@@ -3,11 +3,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
+  TemplateRef,
+  ViewChild,
   inject,
   signal
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { LocalFileStore, VaultFile } from './local-file-store.service';
@@ -19,6 +22,7 @@ import { LocalFileStore, VaultFile } from './local-file-store.service';
     CommonModule,
     MatButtonModule,
     MatIconModule,
+    MatDialogModule,
     MatSnackBarModule,
     MatTooltipModule
   ],
@@ -29,7 +33,11 @@ import { LocalFileStore, VaultFile } from './local-file-store.service';
 export class AppComponent implements OnInit {
   private readonly store = inject(LocalFileStore);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly dialog = inject(MatDialog);
 
+  @ViewChild('deleteDialog') deleteDialog!: TemplateRef<unknown>;
+
+  readonly deletingFile = signal<VaultFile | null>(null);
   readonly files = signal<VaultFile[]>([]);
   readonly loading = signal(true);
 
@@ -92,10 +100,22 @@ export class AppComponent implements OnInit {
     }
   }
 
-  async removeFile(file: VaultFile): Promise<void> {
-    const confirmed = window.confirm(`Delete "${file.name}" from this browser?`);
-    if (!confirmed) return;
+  removeFile(file: VaultFile): void {
+    this.deletingFile.set(file);
+    const dialogRef = this.dialog.open(this.deleteDialog, {
+      width: '400px',
+      maxWidth: 'calc(100vw - 32px)',
+      autoFocus: 'dialog'
+    });
 
+    dialogRef.afterClosed().subscribe((confirmed: unknown) => {
+      this.deletingFile.set(null);
+      if (confirmed !== true) return;
+      void this.deleteConfirmedFile(file);
+    });
+  }
+
+  private async deleteConfirmedFile(file: VaultFile): Promise<void> {
     try {
       await this.store.deleteFile(file.id);
       await this.loadFiles();
