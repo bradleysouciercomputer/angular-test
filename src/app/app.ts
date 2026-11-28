@@ -258,6 +258,13 @@ export class AppComponent implements OnInit, OnDestroy {
         added += 1;
       }
       await this.refreshFiles();
+      if (targetFolderId) {
+        this.activeSection.set('folder');
+        this.activeFolderId.set(targetFolderId);
+      } else {
+        this.activeSection.set('all');
+        this.activeFolderId.set(null);
+      }
       this.snackBar.open(added + (added === 1 ? ' file added to LocalVault' : ' files added to LocalVault'), 'Dismiss', { duration: 3000 });
     } catch (error) {
       console.error('File import failed', error);
