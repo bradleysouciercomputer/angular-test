@@ -312,3 +312,64 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+
+.preview-text-editor {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 320px;
+  height: min(65vh, 720px);
+  resize: vertical;
+  padding: 16px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 6px;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+  white-space: pre;
+  overflow: auto;
+  tab-size: 2;
+}
+
+.preview-text-editor:focus {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: -2px;
+  border-color: transparent;
+}
+
+.preview-text-editor:disabled {
+  opacity: .72;
+}
+
+.preview-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 8px 18px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+}
+
+.preview-save-status {
+  margin-right: auto;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .preview-text-editor {
+    min-height: 260px;
+    height: 58vh;
+  }
+
+  .preview-footer {
+    padding: 8px 12px;
+    gap: 4px;
+  }
+
+  .preview-save-status {
+    font-size: 11px;
+  }
+}
