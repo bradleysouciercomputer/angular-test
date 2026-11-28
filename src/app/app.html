@@ -165,7 +165,18 @@
           <audio controls [src]="previewUrl"></audio>
         </div>
       } @else if (isText(file)) {
-        <pre class="preview-text">{{ previewText() }}</pre>
+        @if (isEditableText(file)) {
+          <textarea
+            class="preview-text-editor"
+            aria-label="Text file contents"
+            spellcheck="false"
+            [value]="previewText()"
+            [disabled]="previewLoading() || savingText()"
+            (input)="updatePreviewText($event)"
+          ></textarea>
+        } @else {
+          <pre class="preview-text">{{ previewText() }}</pre>
+        }
       } @else {
         <div class="preview-unavailable">
           <mat-icon>insert_drive_file</mat-icon>
@@ -178,4 +189,35 @@
       }
     }
   </mat-dialog-content>
+  @if (activePreview(); as file) {
+    @if (isText(file)) {
+      <div class="preview-footer">
+        @if (isEditableText(file)) {
+          <span class="preview-save-status">
+            @if (previewLoading()) {
+              Loading…
+            } @else if (savingText()) {
+              Saving…
+            } @else if (hasUnsavedTextChanges()) {
+              Unsaved changes
+            } @else {
+              Changes saved
+            }
+          </span>
+          <button mat-button type="button" mat-dialog-close [disabled]="savingText()">Cancel</button>
+          <button
+            mat-flat-button
+            color="primary"
+            type="button"
+            (click)="saveTextFile()"
+            [disabled]="previewLoading() || savingText() || !hasUnsavedTextChanges()"
+          >Save</button>
+        } @else {
+          <span class="preview-save-status">This file is too large to edit here.</span>
+          <button mat-button type="button" (click)="downloadFile(file)">Download</button>
+          <button mat-flat-button color="primary" type="button" mat-dialog-close>Close</button>
+        }
+      </div>
+    }
+  }
 </ng-template>
