@@ -1,0 +1,324 @@
+<mat-sidenav-container class="vault-shell">
+  <mat-sidenav class="vault-sidebar" mode="side" opened>
+    <div class="brand">
+      <div class="brand-mark"><mat-icon>folder_copy</mat-icon></div>
+      <div class="brand-copy">
+        <strong>LocalVault</strong>
+        <span>Personal file space</span>
+      </div>
+    </div>
+
+    <button mat-flat-button color="primary" class="add-files-button" (click)="triggerFilePicker(filePicker)">
+      <mat-icon>add</mat-icon>
+      <span>Add files</span>
+    </button>
+
+    <div class="nav-caption">LIBRARY</div>
+    <mat-nav-list class="main-navigation">
+      <button mat-list-item type="button" [class.active]="activeSection() === 'all'" (click)="selectSection('all')">
+        <mat-icon matListItemIcon>folder_open</mat-icon>
+        <span matListItemTitle>My files</span>
+        <span matListItemMeta>{{ fileCount() }}</span>
+      </button>
+      <button mat-list-item type="button" [class.active]="activeSection() === 'recent'" (click)="selectSection('recent')">
+        <mat-icon matListItemIcon>schedule</mat-icon>
+        <span matListItemTitle>Recent</span>
+      </button>
+      <button mat-list-item type="button" [class.active]="activeSection() === 'starred'" (click)="selectSection('starred')">
+        <mat-icon matListItemIcon>star_outline</mat-icon>
+        <span matListItemTitle>Starred</span>
+        <span matListItemMeta>{{ starredCount() }}</span>
+      </button>
+      <button mat-list-item type="button" [class.active]="activeSection() === 'trash'" (click)="selectSection('trash')">
+        <mat-icon matListItemIcon>delete_outline</mat-icon>
+        <span matListItemTitle>Trash</span>
+        <span matListItemMeta>{{ trashCount() }}</span>
+      </button>
+    </mat-nav-list>
+
+    <div class="folder-heading">
+      <span class="nav-caption">FOLDERS</span>
+      <button mat-icon-button aria-label="Create folder" matTooltip="Create folder" (click)="openFolderDialog()">
+        <mat-icon>add</mat-icon>
+      </button>
+    </div>
+    <mat-nav-list class="folder-navigation">
+      @for (folder of folders(); track folder.id) {
+        <button mat-list-item type="button" [class.active]="activeSection() === 'folder' && activeFolderId() === folder.id" (click)="openFolder(folder)">
+          <mat-icon matListItemIcon>folder</mat-icon>
+          <span matListItemTitle>{{ folder.name }}</span>
+        </button>
+      }
+      @if (folders().length === 0) {
+        <div class="no-folders">Your folders will appear here</div>
+      }
+    </mat-nav-list>
+
+    <div class="sidebar-bottom">
+      <div class="storage-card">
+        <div class="storage-card-heading">
+          <span>Browser storage</span>
+          <mat-icon>database</mat-icon>
+        </div>
+        <div class="storage-amount">{{ formatBytes(totalStorage()) }}</div>
+        <mat-progress-bar mode="determinate" [value]="storagePercent()"></mat-progress-bar>
+        <div class="storage-caption">{{ storageCaption() }}</div>
+      </div>
+      <div class="privacy-note">
+        <mat-icon>lock</mat-icon>
+        <span>Your files stay on this device</span>
+      </div>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="vault-main">
+    <mat-toolbar class="top-toolbar">
+      <div class="toolbar-location">
+        <span class="toolbar-eyebrow">YOUR SPACE</span>
+        <span class="toolbar-location-name">LocalVault</span>
+      </div>
+      <span class="toolbar-spacer"></span>
+      <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput type="search" placeholder="Search files" [value]="searchTerm()" (input)="onSearch($event)">
+        @if (searchTerm()) {
+          <button mat-icon-button matSuffix aria-label="Clear search" (click)="searchTerm.set('')">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+      <div class="profile-avatar" aria-label="Local profile">L</div>
+    </mat-toolbar>
+
+    <main class="page-content" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
+      <div class="page-heading">
+        <div>
+          <div class="page-kicker">FILE MANAGER</div>
+          <h1>{{ activeTitle() }}</h1>
+          <p>{{ activeDescription() }}</p>
+        </div>
+        <div class="heading-actions">
+          <button mat-stroked-button class="new-folder-button" (click)="openFolderDialog()">
+            <mat-icon>create_new_folder</mat-icon>
+            New folder
+          </button>
+          <button mat-flat-button color="primary" class="heading-upload-button" (click)="triggerFilePicker(filePicker)">
+            <mat-icon>upload</mat-icon>
+            Upload
+          </button>
+        </div>
+      </div>
+
+      <div class="content-toolbar">
+        <div class="item-count">
+          <span class="count-dot"></span>
+          {{ visibleFiles().length }} {{ visibleFiles().length === 1 ? 'item' : 'items' }}
+        </div>
+        <div class="content-tools">
+          <mat-form-field appearance="outline" class="sort-field" subscriptSizing="dynamic">
+            <mat-select aria-label="Sort files" [value]="sortMode()" (selectionChange)="sortMode.set($event.value)">
+              <mat-option value="newest">Newest first</mat-option>
+              <mat-option value="oldest">Oldest first</mat-option>
+              <mat-option value="name">Name</mat-option>
+              <mat-option value="size">Largest first</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <div class="view-switch" aria-label="View style">
+            <button mat-icon-button aria-label="Grid view" matTooltip="Grid view" [class.selected]="viewMode() === 'grid'" (click)="viewMode.set('grid')">
+              <mat-icon>grid_view</mat-icon>
+            </button>
+            <button mat-icon-button aria-label="List view" matTooltip="List view" [class.selected]="viewMode() === 'list'" (click)="viewMode.set('list')">
+              <mat-icon>view_list</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      @if (visibleFiles().length === 0) {
+        <section class="empty-state">
+          <div class="empty-illustration">
+            <div class="empty-orbit orbit-one"></div>
+            <div class="empty-orbit orbit-two"></div>
+            <div class="empty-folder"><mat-icon>{{ activeSection() === 'trash' ? 'delete_outline' : 'folder_open' }}</mat-icon></div>
+          </div>
+          @if (searchTerm()) {
+            <h2>No matching files</h2>
+            <p>Try a different search term.</p>
+            <button mat-button color="primary" (click)="searchTerm.set('')">Clear search</button>
+          } @else if (activeSection() === 'trash') {
+            <h2>Trash is empty</h2>
+            <p>Files you move to trash will show up here.</p>
+          } @else {
+            <h2>Your space is ready</h2>
+            <p>Add files from your computer or drop them anywhere in this area.</p>
+            <button mat-flat-button color="primary" (click)="triggerFilePicker(filePicker)">
+              <mat-icon>upload</mat-icon>
+              Choose files
+            </button>
+          }
+        </section>
+      } @else if (viewMode() === 'grid') {
+        <section class="file-grid" aria-label="Files">
+          @for (file of visibleFiles(); track file.id) {
+            <mat-card class="file-card" appearance="outlined">
+              <div class="file-card-top">
+                <button class="file-preview-button" type="button" (click)="openPreview(file)" [attr.aria-label]="'Preview ' + file.name">
+                  <div class="file-type-icon" [class.image-type]="isImage(file)" [class.pdf-type]="isPdf(file)" [class.video-type]="isVideo(file)" [class.audio-type]="isAudio(file)">
+                    <mat-icon>{{ fileIcon(file) }}</mat-icon>
+                  </div>
+                </button>
+                <div class="file-card-actions">
+                  @if (!file.trashed) {
+                    <button mat-icon-button class="star-button" [color]="file.favorite ? 'primary' : undefined" [matTooltip]="file.favorite ? 'Remove star' : 'Add star'" (click)="toggleFavorite(file)">
+                      <mat-icon>{{ file.favorite ? 'star' : 'star_outline' }}</mat-icon>
+                    </button>
+                  }
+                  <button mat-icon-button [matMenuTriggerFor]="fileMenu" aria-label="File actions">
+                    <mat-icon>more_vert</mat-icon>
+                  </button>
+                  <mat-menu #fileMenu="matMenu">
+                    <button mat-menu-item (click)="openPreview(file)"><mat-icon>visibility</mat-icon><span>Preview</span></button>
+                    <button mat-menu-item (click)="downloadFile(file)"><mat-icon>download</mat-icon><span>Download</span></button>
+                    @if (file.trashed) {
+                      <button mat-menu-item (click)="restoreFile(file)"><mat-icon>restore</mat-icon><span>Restore</span></button>
+                      <button mat-menu-item (click)="requestRemoval(file, 'permanent')"><mat-icon>delete_forever</mat-icon><span>Delete forever</span></button>
+                    } @else {
+                      <button mat-menu-item (click)="toggleFavorite(file)"><mat-icon>{{ file.favorite ? 'star_outline' : 'star' }}</mat-icon><span>{{ file.favorite ? 'Remove star' : 'Add to starred' }}</span></button>
+                      <button mat-menu-item (click)="requestRemoval(file, 'trash')"><mat-icon>delete_outline</mat-icon><span>Move to trash</span></button>
+                    }
+                  </mat-menu>
+                </div>
+              </div>
+              <div class="file-card-info">
+                <button class="file-name-button" type="button" (click)="openPreview(file)" [matTooltip]="file.name">{{ file.name }}</button>
+                <div class="file-meta">{{ formatBytes(file.size) }}<span class="meta-separator">·</span>{{ fileType(file) }}</div>
+              </div>
+            </mat-card>
+          }
+        </section>
+      } @else {
+        <section class="file-list" aria-label="Files">
+          <div class="list-header">
+            <span>Name</span>
+            <span>Type</span>
+            <span>File size</span>
+            <span>Added</span>
+            <span></span>
+          </div>
+          @for (file of visibleFiles(); track file.id) {
+            <div class="file-row">
+              <button class="list-file-name" type="button" (click)="openPreview(file)">
+                <span class="list-file-icon"><mat-icon>{{ fileIcon(file) }}</mat-icon></span>
+                <span>{{ file.name }}</span>
+              </button>
+              <span class="list-cell">{{ fileType(file) }}</span>
+              <span class="list-cell">{{ formatBytes(file.size) }}</span>
+              <span class="list-cell">{{ file.addedAt | date:'mediumDate' }}</span>
+              <div class="list-actions">
+                @if (!file.trashed) {
+                  <button mat-icon-button [color]="file.favorite ? 'primary' : undefined" aria-label="Toggle star" (click)="toggleFavorite(file)">
+                    <mat-icon>{{ file.favorite ? 'star' : 'star_outline' }}</mat-icon>
+                  </button>
+                }
+                <button mat-icon-button [matMenuTriggerFor]="listFileMenu" aria-label="File actions"><mat-icon>more_vert</mat-icon></button>
+                <mat-menu #listFileMenu="matMenu">
+                  <button mat-menu-item (click)="openPreview(file)"><mat-icon>visibility</mat-icon><span>Preview</span></button>
+                  <button mat-menu-item (click)="downloadFile(file)"><mat-icon>download</mat-icon><span>Download</span></button>
+                  @if (file.trashed) {
+                    <button mat-menu-item (click)="restoreFile(file)"><mat-icon>restore</mat-icon><span>Restore</span></button>
+                    <button mat-menu-item (click)="requestRemoval(file, 'permanent')"><mat-icon>delete_forever</mat-icon><span>Delete forever</span></button>
+                  } @else {
+                    <button mat-menu-item (click)="requestRemoval(file, 'trash')"><mat-icon>delete_outline</mat-icon><span>Move to trash</span></button>
+                  }
+                </mat-menu>
+              </div>
+            </div>
+          }
+        </section>
+      }
+
+      <div class="page-footer">
+        <mat-icon>shield</mat-icon>
+        Files are stored in this browser only. Clearing browser data may remove them.
+      </div>
+    </main>
+
+    @if (dragging()) {
+      <div class="drop-overlay">
+        <div class="drop-overlay-card">
+          <mat-icon>cloud_upload</mat-icon>
+          <strong>Drop files to add them</strong>
+          <span>Your files will be saved in this browser</span>
+        </div>
+      </div>
+    }
+  </mat-sidenav-content>
+</mat-sidenav-container>
+
+<input #filePicker class="visually-hidden" type="file" multiple (change)="handleFileInput($event)">
+
+<ng-template #folderDialog>
+  <h2 mat-dialog-title>Create a folder</h2>
+  <mat-dialog-content>
+    <p class="dialog-description">Give your new folder a name.</p>
+    <mat-form-field appearance="outline" class="dialog-field">
+      <mat-label>Folder name</mat-label>
+      <input matInput [formControl]="folderNameControl" maxlength="48" (keydown.enter)="submitFolder()" cdkFocusInitial>
+      @if (folderNameControl.hasError('required')) {
+        <mat-error>Enter a folder name.</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close>Cancel</button>
+    <button mat-flat-button color="primary" (click)="submitFolder()" [disabled]="folderNameControl.invalid">Create</button>
+  </mat-dialog-actions>
+</ng-template>
+
+<ng-template #confirmDialog>
+  <h2 mat-dialog-title>Move this file to trash?</h2>
+  <mat-dialog-content>
+    <p class="dialog-description">You can restore it later from Trash. The file will remain stored in this browser until you permanently delete it.</p>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close>Cancel</button>
+    <button mat-flat-button color="primary" [mat-dialog-close]="true">Move to trash</button>
+  </mat-dialog-actions>
+</ng-template>
+
+<ng-template #previewDialog>
+  <div class="preview-heading">
+    <div class="preview-heading-icon"><mat-icon>{{ activePreview() ? fileIcon(activePreview()!) : 'draft' }}</mat-icon></div>
+    <div class="preview-heading-copy">
+      <h2>{{ activePreview()?.name }}</h2>
+      <span>{{ activePreview() ? formatBytes(activePreview()!.size) : '' }}</span>
+    </div>
+    <button mat-icon-button mat-dialog-close aria-label="Close preview"><mat-icon>close</mat-icon></button>
+  </div>
+  <mat-dialog-content class="preview-content">
+    @if (activePreview(); as file) {
+      @if (isImage(file)) {
+        <img class="image-preview" [src]="previewSafeUrl" [alt]="file.name">
+      } @else if (isPdf(file)) {
+        <iframe class="pdf-preview" [src]="previewSafeUrl" title="PDF preview"></iframe>
+      } @else if (isVideo(file)) {
+        <video class="media-preview" controls [src]="previewUrl"></video>
+      } @else if (isAudio(file)) {
+        <div class="audio-preview">
+          <div class="audio-art"><mat-icon>audio_file</mat-icon></div>
+          <strong>{{ file.name }}</strong>
+          <audio controls [src]="previewUrl"></audio>
+        </div>
+      } @else if (isText(file)) {
+        <pre class="text-preview">{{ previewText() || 'Loading preview…' }}</pre>
+      } @else {
+        <div class="unsupported-preview">
+          <mat-icon>{{ fileIcon(file) }}</mat-icon>
+          <strong>Preview isn't available for this file type</strong>
+          <span>Download the file to open it on your device.</span>
+          <button mat-flat-button color="primary" (click)="downloadFile(file)"><mat-icon>download</mat-icon>Download file</button>
+        </div>
+      }
+    }
+  </mat-dialog-content>
+</ng-template>

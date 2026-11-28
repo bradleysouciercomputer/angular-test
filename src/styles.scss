@@ -1,0 +1,50 @@
+@import '@angular/material/prebuilt-themes/azure-blue.css';
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: #f7f9fc;
+}
+
+body {
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  color: #202124;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.mat-mdc-dialog-container .mdc-dialog__surface {
+  border-radius: 22px !important;
+}
+
+.mat-mdc-dialog-title {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.2px !important;
+}
+
+.mat-mdc-dialog-actions {
+  padding: 8px 24px 20px !important;
+  gap: 8px;
+}
+
+.mat-mdc-dialog-actions button {
+  border-radius: 22px !important;
+}
+
+.vault-preview-panel .mat-mdc-dialog-container .mdc-dialog__surface {
+  overflow: hidden;
+}
+
+.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-shape: 12px;
+}
