@@ -179,6 +179,15 @@
                   <mat-menu #fileMenu="matMenu">
                     <button mat-menu-item (click)="openPreview(file)"><mat-icon>visibility</mat-icon><span>Preview</span></button>
                     <button mat-menu-item (click)="downloadFile(file)"><mat-icon>download</mat-icon><span>Download</span></button>
+                    @if (!file.trashed && folders().length > 0) {
+                      <button mat-menu-item [matMenuTriggerFor]="folderMenu"><mat-icon>drive_file_move</mat-icon><span>Move to folder</span></button>
+                      <mat-menu #folderMenu="matMenu">
+                        <button mat-menu-item (click)="moveFileToFolder(file, null)"><mat-icon>folder_open</mat-icon><span>My files</span></button>
+                        @for (folder of folders(); track folder.id) {
+                          <button mat-menu-item (click)="moveFileToFolder(file, folder.id)"><mat-icon>folder</mat-icon><span>{{ folder.name }}</span></button>
+                        }
+                      </mat-menu>
+                    }
                     @if (file.trashed) {
                       <button mat-menu-item (click)="restoreFile(file)"><mat-icon>restore</mat-icon><span>Restore</span></button>
                       <button mat-menu-item (click)="requestRemoval(file, 'permanent')"><mat-icon>delete_forever</mat-icon><span>Delete forever</span></button>
@@ -224,6 +233,15 @@
                 <mat-menu #listFileMenu="matMenu">
                   <button mat-menu-item (click)="openPreview(file)"><mat-icon>visibility</mat-icon><span>Preview</span></button>
                   <button mat-menu-item (click)="downloadFile(file)"><mat-icon>download</mat-icon><span>Download</span></button>
+                  @if (!file.trashed && folders().length > 0) {
+                    <button mat-menu-item [matMenuTriggerFor]="listFolderMenu"><mat-icon>drive_file_move</mat-icon><span>Move to folder</span></button>
+                    <mat-menu #listFolderMenu="matMenu">
+                      <button mat-menu-item (click)="moveFileToFolder(file, null)"><mat-icon>folder_open</mat-icon><span>My files</span></button>
+                      @for (folder of folders(); track folder.id) {
+                        <button mat-menu-item (click)="moveFileToFolder(file, folder.id)"><mat-icon>folder</mat-icon><span>{{ folder.name }}</span></button>
+                      }
+                    </mat-menu>
+                  }
                   @if (file.trashed) {
                     <button mat-menu-item (click)="restoreFile(file)"><mat-icon>restore</mat-icon><span>Restore</span></button>
                     <button mat-menu-item (click)="requestRemoval(file, 'permanent')"><mat-icon>delete_forever</mat-icon><span>Delete forever</span></button>
@@ -276,13 +294,13 @@
 </ng-template>
 
 <ng-template #confirmDialog>
-  <h2 mat-dialog-title>Move this file to trash?</h2>
+  <h2 mat-dialog-title>{{ pendingRemovalAction() === 'permanent' ? 'Delete this file forever?' : 'Move this file to trash?' }}</h2>
   <mat-dialog-content>
-    <p class="dialog-description">You can restore it later from Trash. The file will remain stored in this browser until you permanently delete it.</p>
+    <p class="dialog-description">{{ pendingRemovalAction() === 'permanent' ? 'This permanently removes the file and its stored data from this browser. This cannot be undone.' : 'You can restore it later from Trash. The file will remain stored in this browser until you permanently delete it.' }}</p>
   </mat-dialog-content>
   <mat-dialog-actions align="end">
     <button mat-button mat-dialog-close>Cancel</button>
-    <button mat-flat-button color="primary" [mat-dialog-close]="true">Move to trash</button>
+    <button mat-flat-button color="primary" [mat-dialog-close]="true">{{ pendingRemovalAction() === 'permanent' ? 'Delete forever' : 'Move to trash' }}</button>
   </mat-dialog-actions>
 </ng-template>
 
@@ -298,7 +316,7 @@
   <mat-dialog-content class="preview-content">
     @if (activePreview(); as file) {
       @if (isImage(file)) {
-        <img class="image-preview" [src]="previewSafeUrl" [alt]="file.name">
+        <img class="image-preview" [src]="previewUrl" [alt]="file.name">
       } @else if (isPdf(file)) {
         <iframe class="pdf-preview" [src]="previewSafeUrl" title="PDF preview"></iframe>
       } @else if (isVideo(file)) {
