@@ -51,6 +51,10 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly darkMode = signal(false);
   readonly activePreview = signal<VaultFile | null>(null);
   readonly previewText = signal('');
+  readonly originalPreviewText = signal('');
+  readonly previewLoading = signal(false);
+  readonly savingText = signal(false);
+  readonly maxEditableTextBytes = 1_000_000;
 
   previewUrl = '';
   previewSafeUrl: SafeResourceUrl | string = '';
@@ -367,6 +371,9 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.activePreview.set(file);
     this.previewText.set(this.isText(file) ? 'Loading preview…' : '');
+    this.originalPreviewText.set('');
+    this.previewLoading.set(this.isText(file));
+    this.savingText.set(false);
     this.previewUrl = URL.createObjectURL(file.blob);
     this.previewSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.previewUrl);
 
@@ -384,19 +391,84 @@ export class AppComponent implements OnInit, OnDestroy {
       this.previewSafeUrl = '';
       this.activePreview.set(null);
       this.previewText.set('');
+      this.originalPreviewText.set('');
+      this.previewLoading.set(false);
+      this.savingText.set(false);
     });
 
     if (this.isText(file)) {
-      void file.blob.slice(0, 500_000).text().then(content => {
+      const canEdit = this.isEditableText(file);
+      const readLimit = canEdit ? file.size : 500_000;
+      void file.blob.slice(0, readLimit).text().then(content => {
         if (this.activePreview()?.id !== file.id) return;
-        const suffix = file.size > 500_000 ? '\n\n[Preview truncated. Download the file to see the rest.]' : '';
-        this.previewText.set(content + suffix);
+        const suffix = canEdit
+          ? ''
+          : '\n\n[This file is too large to edit here. Download it to make changes.]';
+        const displayText = content + suffix;
+        this.previewText.set(displayText);
+        this.originalPreviewText.set(displayText);
+        this.previewLoading.set(false);
       }).catch(error => {
         console.error('Could not read text preview', error);
         if (this.activePreview()?.id === file.id) {
           this.previewText.set('This file could not be previewed.');
+          this.originalPreviewText.set('This file could not be previewed.');
+          this.previewLoading.set(false);
         }
       });
+    }
+  }
+
+  isEditableText(file: VaultFile): boolean {
+    return this.isText(file) && file.size <= this.maxEditableTextBytes;
+  }
+
+  updatePreviewText(event: Event): void {
+    const target = event.target;
+    if (target instanceof HTMLTextAreaElement) {
+      this.previewText.set(target.value);
+    }
+  }
+
+  hasUnsavedTextChanges(): boolean {
+    return this.previewText() !== this.originalPreviewText();
+  }
+
+  async saveTextFile(): Promise<void> {
+    const file = this.activePreview();
+    if (
+      !file ||
+      !this.isEditableText(file) ||
+      this.previewLoading() ||
+      this.savingText() ||
+      !this.hasUnsavedTextChanges()
+    ) {
+      return;
+    }
+
+    this.savingText.set(true);
+    try {
+      const content = this.previewText();
+      const blob = new Blob([content], {
+        type: file.type || 'text/plain;charset=utf-8'
+      });
+      const updatedFile: VaultFile = {
+        ...file,
+        size: blob.size,
+        lastModified: Date.now(),
+        blob
+      };
+
+      await this.store.saveFile(updatedFile);
+      this.activePreview.set(updatedFile);
+      this.originalPreviewText.set(content);
+      await this.loadFiles();
+      this.snackBar.open('File saved', 'Dismiss', { duration: 2200 });
+    } catch (error) {
+      console.error('Could not save edited text file', error);
+      this.snackBar.open('Could not save this file. Check available browser storage.', 'Dismiss', { duration: 4000 });
+    } finally {
+      this.savingText.set(false);
     }
   }
 
