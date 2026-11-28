@@ -10,6 +10,7 @@ import {
   inject,
   signal
 } from '@angular/core';
+import { A11yModule } from '@angular/cdk/a11y';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SafeResourceUrl, DomSanitizer } from '@angular/platform-browser';
 import { MatButtonModule } from '@angular/material/button';
@@ -38,6 +39,7 @@ type RemovalAction = 'trash' | 'permanent';
   standalone: true,
   imports: [
     CommonModule,
+    A11yModule,
     ReactiveFormsModule,
     MatButtonModule,
     MatCardModule,
@@ -77,6 +79,7 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly sortMode = signal<SortMode>('newest');
   readonly viewMode = signal<'grid' | 'list'>('grid');
   readonly dragging = signal(false);
+  readonly pendingRemovalAction = signal<RemovalAction>('trash');
   readonly activePreview = signal<VaultFile | null>(null);
   readonly previewText = signal('');
   readonly storageQuota = signal<number | null>(null);
@@ -86,7 +89,7 @@ export class AppComponent implements OnInit, OnDestroy {
   });
 
   readonly totalStorage = computed(() =>
-    this.files().filter(file => !file.trashed).reduce((total, file) => total + file.size, 0)
+    this.files().reduce((total, file) => total + file.size, 0)
   );
   readonly fileCount = computed(() => this.files().filter(file => !file.trashed).length);
   readonly starredCount = computed(() => this.files().filter(file => !file.trashed && file.favorite).length);
@@ -140,7 +143,7 @@ export class AppComponent implements OnInit, OnDestroy {
     return result;
   });
 
-  private previewUrl: string | null = null;
+  previewUrl: string | null = null;
   previewSafeUrl: SafeResourceUrl | null = null;
 
   ngOnInit(): void {
@@ -234,6 +237,7 @@ export class AppComponent implements OnInit, OnDestroy {
   async addFiles(input: FileList | File[] | null): Promise<void> {
     if (!input || input.length === 0) return;
     const sources = Array.from(input);
+    const targetFolderId = this.activeSection() === 'folder' ? this.activeFolderId() : null;
     let added = 0;
 
     try {
@@ -245,7 +249,7 @@ export class AppComponent implements OnInit, OnDestroy {
           size: source.size,
           lastModified: source.lastModified,
           addedAt: Date.now(),
-          folderId: null,
+          folderId: targetFolderId,
           favorite: false,
           trashed: false,
           blob: source
@@ -254,8 +258,6 @@ export class AppComponent implements OnInit, OnDestroy {
         added += 1;
       }
       await this.refreshFiles();
-      this.activeSection.set('all');
-      this.activeFolderId.set(null);
       this.snackBar.open(added + (added === 1 ? ' file added to LocalVault' : ' files added to LocalVault'), 'Dismiss', { duration: 3000 });
     } catch (error) {
       console.error('File import failed', error);
@@ -290,6 +292,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   requestRemoval(file: VaultFile, action: RemovalAction): void {
+    this.pendingRemovalAction.set(action);
     const ref: MatDialogRef<unknown> = this.dialog.open(this.confirmDialog, {
       width: '420px',
       maxWidth: '92vw'
@@ -310,6 +313,12 @@ export class AppComponent implements OnInit, OnDestroy {
         });
       }
     });
+  }
+
+  moveFileToFolder(file: VaultFile, folderId: string | null): void {
+    void this.updateFile({ ...file, folderId });
+    const folderName = this.folders().find(folder => folder.id === folderId)?.name ?? 'My files';
+    this.snackBar.open('Moved to ' + folderName, 'Dismiss', { duration: 2500 });
   }
 
   private async updateFile(file: VaultFile): Promise<void> {
