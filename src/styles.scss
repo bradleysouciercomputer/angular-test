@@ -48,3 +48,11 @@ input {
 .mat-mdc-snack-bar-container {
   --mdc-snackbar-container-shape: 12px;
 }
+
+.delete-dialog-message {
+  margin: 0;
+  color: #5f6368;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
