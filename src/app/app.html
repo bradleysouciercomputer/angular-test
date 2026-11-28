@@ -17,6 +17,27 @@
       >
         <mat-icon>{{ darkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
       </button>
+      <button
+        mat-icon-button
+        type="button"
+        class="theme-button"
+        [matMenuTriggerFor]="fileOptions"
+        aria-label="Backup and restore"
+        matTooltip="Backup and restore"
+        matTooltipPosition="above"
+      >
+        <mat-icon>more_vert</mat-icon>
+      </button>
+      <mat-menu #fileOptions="matMenu">
+        <button mat-menu-item type="button" (click)="backupFiles()">
+          <mat-icon>backup</mat-icon>
+          <span>Back up files</span>
+        </button>
+        <button mat-menu-item type="button" (click)="triggerBackupPicker(backupPicker)">
+          <mat-icon>restore</mat-icon>
+          <span>Restore backup</span>
+        </button>
+      </mat-menu>
       <button mat-flat-button color="primary" class="add-button" (click)="triggerFilePicker(filePicker)">
         <mat-icon>add</mat-icon>
         Add files
@@ -30,6 +51,14 @@
     type="file"
     multiple
     (change)="handleFileInput($event)"
+  >
+
+  <input
+    #backupPicker
+    class="file-picker"
+    type="file"
+    accept=".json,application/json"
+    (change)="handleBackupInput($event)"
   >
 
   <section class="file-section" aria-label="Stored files">
@@ -95,6 +124,20 @@
   <mat-dialog-actions align="end">
     <button mat-button mat-dialog-close>Cancel</button>
     <button mat-flat-button color="warn" [mat-dialog-close]="true">Delete</button>
+  </mat-dialog-actions>
+</ng-template>
+
+<ng-template #restoreDialog>
+  <h2 mat-dialog-title>Restore backup?</h2>
+  <mat-dialog-content>
+    <p>
+      This will restore <strong>{{ pendingRestore()?.length }}</strong> files.
+      Files with matching IDs will be replaced; other files already in LocalVault will be kept.
+    </p>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close>Cancel</button>
+    <button mat-flat-button color="primary" [mat-dialog-close]="true">Restore</button>
   </mat-dialog-actions>
 </ng-template>
 
