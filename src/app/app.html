@@ -122,7 +122,7 @@
           <audio controls [src]="previewUrl"></audio>
         </div>
       } @else if (isText(file)) {
-        <pre class="preview-text">{{ previewText() || 'Loading preview…' }}</pre>
+        <pre class="preview-text">{{ previewText() }}</pre>
       } @else {
         <div class="preview-unavailable">
           <mat-icon>insert_drive_file</mat-icon>
