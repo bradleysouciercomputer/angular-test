@@ -338,14 +338,14 @@ export class AppComponent implements OnInit, OnDestroy {
       throw new Error(`The backup data for "${name}" is incomplete.`);
     }
 
-    const parts: Uint8Array[] = [];
+    const parts: BlobPart[] = [];
     for (let offset = 0; offset < binary.length; offset += 0x8000) {
       const segment = binary.slice(offset, offset + 0x8000);
       const bytes = new Uint8Array(segment.length);
       for (let index = 0; index < segment.length; index += 1) {
         bytes[index] = segment.charCodeAt(index);
       }
-      parts.push(bytes);
+      parts.push(bytes.buffer as ArrayBuffer);
     }
 
     return {
