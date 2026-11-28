@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  OnDestroy,
   OnInit,
   TemplateRef,
   ViewChild,
@@ -13,6 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { LocalFileStore, VaultFile } from './local-file-store.service';
 
 @Component({
@@ -30,17 +32,28 @@ import { LocalFileStore, VaultFile } from './local-file-store.service';
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, OnDestroy {
   private readonly store = inject(LocalFileStore);
   private readonly snackBar = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
+  private readonly sanitizer = inject(DomSanitizer);
 
   @ViewChild('deleteDialog') deleteDialog!: TemplateRef<unknown>;
+  @ViewChild('previewDialog') previewDialog!: TemplateRef<unknown>;
 
   readonly deletingFile = signal<VaultFile | null>(null);
   readonly files = signal<VaultFile[]>([]);
   readonly loading = signal(true);
   readonly darkMode = signal(false);
+  readonly activePreview = signal<VaultFile | null>(null);
+  readonly previewText = signal('');
+
+  previewUrl: string | null = null;
+  previewSafeUrl: SafeResourceUrl | null = null;
+
+  ngOnDestroy(): void {
+    if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
+  }
 
   ngOnInit(): void {
     let savedTheme = 'light';
@@ -149,6 +162,69 @@ export class AppComponent implements OnInit {
       console.error('Could not delete local file', error);
       this.snackBar.open('Could not delete this file.', 'Dismiss', { duration: 3500 });
     }
+  }
+
+  openPreview(file: VaultFile): void {
+    if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
+
+    this.activePreview.set(file);
+    this.previewText.set('');
+    this.previewUrl = URL.createObjectURL(file.blob);
+    this.previewSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.previewUrl);
+
+    const dialogRef = this.dialog.open(this.previewDialog, {
+      width: '860px',
+      maxWidth: 'calc(100vw - 32px)',
+      maxHeight: '90vh',
+      panelClass: 'file-preview-dialog',
+      autoFocus: false
+    });
+
+    dialogRef.afterClosed().subscribe(() => {
+      if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
+      this.previewUrl = null;
+      this.previewSafeUrl = null;
+      this.activePreview.set(null);
+      this.previewText.set('');
+    });
+
+    if (this.isText(file)) {
+      void file.blob.slice(0, 500_000).text().then(content => {
+        if (this.activePreview()?.id !== file.id) return;
+        const suffix = file.size > 500_000 ? '\n\n[Preview truncated. Download the file to see the rest.]' : '';
+        this.previewText.set(content + suffix);
+      }).catch(error => {
+        console.error('Could not read text preview', error);
+        if (this.activePreview()?.id === file.id) {
+          this.previewText.set('This file could not be previewed.');
+        }
+      });
+    }
+  }
+
+  isImage(file: VaultFile): boolean {
+    const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+    return file.type.startsWith('image/') || ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg', 'avif'].includes(extension);
+  }
+
+  isPdf(file: VaultFile): boolean {
+    return file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+  }
+
+  isVideo(file: VaultFile): boolean {
+    const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+    return file.type.startsWith('video/') || ['mp4', 'webm', 'ogv', 'mov'].includes(extension);
+  }
+
+  isAudio(file: VaultFile): boolean {
+    const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+    return file.type.startsWith('audio/') || ['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac'].includes(extension);
+  }
+
+  isText(file: VaultFile): boolean {
+    const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
+    return file.type.startsWith('text/') ||
+      ['txt', 'md', 'csv', 'json', 'xml', 'log', 'yaml', 'yml', 'ini', 'html', 'css', 'js', 'ts'].includes(extension);
   }
 
   downloadFile(file: VaultFile): void {
