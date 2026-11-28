@@ -194,3 +194,121 @@
     opacity: 1;
   }
 }
+
+.file-name {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.file-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.preview-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.preview-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.preview-heading h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: anywhere;
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.preview-heading span {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 11px;
+}
+
+.preview-content {
+  min-height: 220px;
+  max-height: 76vh;
+  padding: 16px !important;
+  background: var(--mat-sys-surface-container-low);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preview-image {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.preview-pdf {
+  display: block;
+  width: 100%;
+  height: min(72vh, 760px);
+  border: 0;
+  background: #fff;
+}
+
+.preview-video {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  background: #000;
+}
+
+.preview-audio,
+.preview-unavailable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 34px 16px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.preview-audio > mat-icon,
+.preview-unavailable > mat-icon {
+  width: 42px;
+  height: 42px;
+  font-size: 42px;
+}
+
+.preview-audio audio {
+  width: min(440px, 80vw);
+}
+
+.preview-unavailable p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.preview-text {
+  width: 100%;
+  max-height: 70vh;
+  overflow: auto;
+  margin: 0;
+  padding: 16px;
+  border-radius: 6px;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
