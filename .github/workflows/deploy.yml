@@ -1,4 +1,4 @@
-name: Deploy Angular app to GitHub Pages
+name: Deploy LocalVault styles to GitHub Pages
 
 on:
   push:
@@ -33,7 +33,7 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Build Angular application
+      - name: Build Angular and MUI applications
         run: npm run build
 
       - name: Configure GitHub Pages
@@ -43,7 +43,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages-${{ github.run_attempt }}
-          path: dist/angular-test/browser
+          path: dist/site
 
       - name: Deploy to GitHub Pages
         id: deployment

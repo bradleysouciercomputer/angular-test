@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Choose the LocalVault interface that works best for you.">
+  <title>LocalVault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="chooser">
+    <header class="chooser-header">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2h5.5A2.5 2.5 0 0 1 20 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/>
+          <path d="M4.5 10h15"/>
+        </svg>
+      </div>
+      <div>
+        <h1>LocalVault</h1>
+        <p>Your files, stored on this device</p>
+      </div>
+    </header>
+
+    <section class="chooser-content" aria-labelledby="chooser-title">
+      <h2 id="chooser-title">Choose your style</h2>
+      <p class="intro">Use the interface you prefer. Both versions have the same files and features.</p>
+
+      <div class="style-options">
+        <a class="style-option" href="/angular-test/angular/">
+          <div class="option-icon angular-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2 3.5 5.1l1.3 11.2L12 22l7.2-5.7 1.3-11.2L12 2Zm0 3.1 5.8 2.1-.9 8.3-4.9 3.9-4.9-3.9-.9-8.3L12 5.1Zm0 2.7-3.5 8h2l.7-1.8h1.7l.7 1.8h2l-3.6-8Zm0 3.1.6 1.6h-1.2l.6-1.6Z"/></svg>
+          </div>
+          <div class="option-copy">
+            <h3>Angular Material</h3>
+            <p>The current LocalVault interface, built with Angular Material.</p>
+          </div>
+          <span class="option-arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <a class="style-option" href="/angular-test/mui/">
+          <div class="option-icon mui-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M2 12 12 2v3.7L5.7 12 12 18.3V22L2 12Zm10-6.3L22 12l-4 2.3v-4.6l-2 1.2v4.6l-4 2.3V14l2-1.2-2-1.2V5.7Zm8 9.5-2 1.2v-2.3l2-1.2v2.3Z"/></svg>
+          </div>
+          <div class="option-copy">
+            <h3>MUI</h3>
+            <p>The same file experience, rebuilt with the official MUI React components.</p>
+          </div>
+          <span class="option-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <p class="storage-note">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.7 3.3 4.5v4.1c0 4.4 2.8 7.9 6.7 9.7 3.9-1.8 6.7-5.3 6.7-9.7V4.5L10 1.7Zm0 2 4.7 2v2.9c0 3.4-1.9 6.2-4.7 7.8-2.8-1.6-4.7-4.4-4.7-7.8V5.7l4.7-2Zm-1 8.7L6.8 10.2l1.1-1.1L9 10.2l3.1-3.1 1.1 1.1L9 12.4Z"/></svg>
+        Your files stay in the same local browser storage when you switch styles.
+      </p>
+    </section>
+    <footer>LocalVault</footer>
+  </main>
+</body>
+</html>
