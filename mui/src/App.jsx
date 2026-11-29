@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Alert, Box, Button, CssBaseline, Dialog, DialogActions, DialogContent, DialogTitle,
-  IconButton, Menu, MenuItem, Snackbar, Stack, TextField, ThemeProvider, Tooltip,
-  Typography, createTheme
+  Alert, Box, Button, Container, CssBaseline, Dialog, DialogActions, DialogContent, DialogTitle,
+  IconButton, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Menu, MenuItem,
+  Snackbar, Stack, TextField, ThemeProvider, Tooltip, Typography, createTheme
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import AudioFileOutlinedIcon from '@mui/icons-material/AudioFileOutlined';
@@ -179,17 +179,7 @@ export default function App() {
   const filePickerRef = useRef(null);
   const backupPickerRef = useRef(null);
 
-  const theme = useMemo(() => createTheme({
-    palette: {
-      mode,
-      primary: { main: mode === 'dark' ? '#a8c7fa' : '#0b57d0' },
-      background: { default: mode === 'dark' ? '#141518' : '#ffffff', paper: mode === 'dark' ? '#1c1d21' : '#ffffff' },
-      text: { primary: mode === 'dark' ? '#e3e3e3' : '#202124', secondary: mode === 'dark' ? '#aeb3bb' : '#5f6368' },
-      divider: mode === 'dark' ? 'rgba(255,255,255,.12)' : '#dadce0'
-    },
-    shape: { borderRadius: 10 },
-    typography: { fontFamily: 'Roboto, Arial, sans-serif', button: { textTransform: 'none', fontWeight: 500 } }
-  }), [mode]);
+  const theme = useMemo(() => createTheme({ palette: { mode } }), [mode]);
 
   const notify = useCallback((message, severity = 'success') => setNotice({ open: true, message, severity }), []);
   const loadFiles = useCallback(async () => {
@@ -204,15 +194,9 @@ export default function App() {
 
   useEffect(() => { void loadFiles(); }, [loadFiles]);
   useEffect(() => {
-    document.body.classList.toggle('dark-mode', mode === 'dark');
-    document.body.style.setProperty('--mui-divider', theme.palette.divider);
-    document.body.style.setProperty('--mui-text-primary', theme.palette.text.primary);
-    document.body.style.setProperty('--mui-text-secondary', theme.palette.text.secondary);
-    document.body.style.setProperty('--mui-preview-background', mode === 'dark' ? '#25262a' : '#f8f9fa');
-    document.body.style.setProperty('--mui-editor-background', theme.palette.background.paper);
     try { localStorage.setItem(THEME_KEY, mode); }
     catch (error) { console.warn('Could not save the theme preference', error); }
-  }, [mode, theme]);
+  }, [mode]);
 
   useEffect(() => {
     if (!activePreview) { setPreviewUrl(''); return undefined; }
@@ -397,80 +381,100 @@ export default function App() {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <Box className="vault-shell" sx={{
-        '--mui-divider': theme.palette.divider,
-        '--mui-text-primary': theme.palette.text.primary,
-        '--mui-text-secondary': theme.palette.text.secondary,
-        '--mui-preview-background': mode === 'dark' ? '#25262a' : '#f8f9fa',
-        '--mui-editor-background': theme.palette.background.paper
-      }}>
-        <header className="vault-header">
-          <Box className="vault-heading">
-            <Typography component="h1" variant="h5">Files</Typography>
-            <Typography variant="body2" color="text.secondary">Stored locally on this device</Typography>
-          </Box>
-          <Stack direction="row" spacing={0.75} alignItems="center">
-            <Tooltip title={mode === 'dark' ? 'Light mode' : 'Dark mode'} placement="top">
-              <IconButton aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                onClick={() => setMode(current => current === 'dark' ? 'light' : 'dark')}>
-                {mode === 'dark' ? <LightModeOutlinedIcon /> : <DarkModeOutlinedIcon />}
-              </IconButton>
-            </Tooltip>
-            <Tooltip title="Options" placement="top">
-              <IconButton aria-label="Open options" onClick={event => setMenuAnchor(event.currentTarget)}><MoreVertIcon /></IconButton>
-            </Tooltip>
-            <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)}>
-              <MenuItem onClick={backupFiles}><BackupOutlinedIcon fontSize="small" sx={{ mr: 1.5 }} />Back up files</MenuItem>
-              <MenuItem onClick={() => { setMenuAnchor(null); backupPickerRef.current?.click(); }}>
-                <RestoreOutlinedIcon fontSize="small" sx={{ mr: 1.5 }} />Restore backup
-              </MenuItem>
-              <MenuItem component="a" href="/angular-test/angular/" onClick={() => setMenuAnchor(null)}>
-                <PaletteOutlinedIcon fontSize="small" sx={{ mr: 1.5 }} />Switch to Angular Material
-              </MenuItem>
-              <MenuItem component="a" href="/angular-test/" onClick={() => setMenuAnchor(null)}>
-                <TuneOutlinedIcon fontSize="small" sx={{ mr: 1.5 }} />Choose style
-              </MenuItem>
-            </Menu>
-            <Button className="add-files-button" variant="contained" disableElevation startIcon={<AddIcon />}
-              onClick={() => filePickerRef.current?.click()}>Add files</Button>
+      <Container maxWidth="md">
+        <Stack spacing={2} sx={{ py: 4 }}>
+          <Stack
+            component="header"
+            direction={{ xs: 'column', sm: 'row' }}
+            spacing={2}
+            alignItems={{ xs: 'stretch', sm: 'center' }}
+            justifyContent="space-between"
+          >
+            <Box>
+              <Typography component="h1" variant="h5">Files</Typography>
+              <Typography variant="body2" color="text.secondary">Stored locally on this device</Typography>
+            </Box>
+
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Tooltip title={mode === 'dark' ? 'Light mode' : 'Dark mode'}>
+                <IconButton
+                  aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                  onClick={() => setMode(current => current === 'dark' ? 'light' : 'dark')}
+                >
+                  {mode === 'dark' ? <LightModeOutlinedIcon /> : <DarkModeOutlinedIcon />}
+                </IconButton>
+              </Tooltip>
+
+              <Tooltip title="Options">
+                <IconButton aria-label="Open options" onClick={event => setMenuAnchor(event.currentTarget)}>
+                  <MoreVertIcon />
+                </IconButton>
+              </Tooltip>
+              <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)}>
+                <MenuItem onClick={backupFiles}>
+                  <ListItemIcon><BackupOutlinedIcon /></ListItemIcon>
+                  <ListItemText primary="Back up files" />
+                </MenuItem>
+                <MenuItem onClick={() => { setMenuAnchor(null); backupPickerRef.current?.click(); }}>
+                  <ListItemIcon><RestoreOutlinedIcon /></ListItemIcon>
+                  <ListItemText primary="Restore backup" />
+                </MenuItem>
+                <MenuItem component="a" href="/angular-test/angular/" onClick={() => setMenuAnchor(null)}>
+                  <ListItemIcon><PaletteOutlinedIcon /></ListItemIcon>
+                  <ListItemText primary="Switch to Angular Material" />
+                </MenuItem>
+                <MenuItem component="a" href="/angular-test/" onClick={() => setMenuAnchor(null)}>
+                  <ListItemIcon><TuneOutlinedIcon /></ListItemIcon>
+                  <ListItemText primary="Choose style" />
+                </MenuItem>
+              </Menu>
+
+              <Button variant="contained" startIcon={<AddIcon />} onClick={() => filePickerRef.current?.click()}>
+                Add files
+              </Button>
+            </Stack>
           </Stack>
-        </header>
 
-        <input ref={filePickerRef} className="hidden-picker" type="file" multiple onChange={handleFileInput} />
-        <input ref={backupPickerRef} className="hidden-picker" type="file" accept=".json,application/json" onChange={handleBackupInput} />
+          <input ref={filePickerRef} type="file" multiple style={{ display: 'none' }} onChange={handleFileInput} />
+          <input ref={backupPickerRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={handleBackupInput} />
 
-        <section className="file-section" aria-label="Stored files">
           {loading ? (
-            <Typography className="empty-message" color="text.secondary">Loading files…</Typography>
+            <Typography color="text.secondary">Loading files…</Typography>
           ) : files.length === 0 ? (
-            <Box className="empty-state">
+            <Stack alignItems="center" spacing={1} sx={{ py: 8 }}>
               <InsertDriveFileOutlinedIcon />
               <Typography color="text.secondary">No files yet</Typography>
-            </Box>
+            </Stack>
           ) : (
-            <Box className="file-list">
+            <List>
               {files.map(file => (
-                <Box className="file-row" key={file.id}>
-                  <Box className="file-icon"><FileTypeIcon file={file} /></Box>
-                  <Box className="file-details">
-                    <Button className="file-name-button" variant="text" onClick={() => setActivePreview(file)}
-                      aria-label={`Preview ${file.name}`}>{file.name}</Button>
-                    <Typography className="file-size" variant="caption" color="text.secondary">{formatBytes(file.size)}</Typography>
-                  </Box>
-                  <Stack className="file-actions" direction="row" spacing={0.25}>
-                    <Tooltip title="Download" placement="top">
-                      <IconButton aria-label="Download file" onClick={() => downloadFile(file)}><DownloadOutlinedIcon /></IconButton>
-                    </Tooltip>
-                    <Tooltip title="Delete" placement="top">
-                      <IconButton aria-label="Delete file" onClick={() => setDeleteTarget(file)}><DeleteIcon /></IconButton>
-                    </Tooltip>
-                  </Stack>
-                </Box>
+                <ListItem
+                  key={file.id}
+                  secondaryAction={
+                    <Stack direction="row" spacing={1}>
+                      <Tooltip title="Download">
+                        <IconButton aria-label="Download file" onClick={() => downloadFile(file)}>
+                          <DownloadOutlinedIcon />
+                        </IconButton>
+                      </Tooltip>
+                      <Tooltip title="Delete">
+                        <IconButton aria-label="Delete file" onClick={() => setDeleteTarget(file)}>
+                          <DeleteIcon />
+                        </IconButton>
+                      </Tooltip>
+                    </Stack>
+                  }
+                >
+                  <ListItemButton onClick={() => setActivePreview(file)}>
+                    <ListItemIcon><FileTypeIcon file={file} /></ListItemIcon>
+                    <ListItemText primary={file.name} secondary={formatBytes(file.size)} />
+                  </ListItemButton>
+                </ListItem>
               ))}
-            </Box>
+            </List>
           )}
-        </section>
-      </Box>
+        </Stack>
+      </Container>
 
       <Dialog open={Boolean(deleteTarget)} onClose={() => setDeleteTarget(null)} fullWidth maxWidth="xs">
         <DialogTitle>Delete file?</DialogTitle>
@@ -481,56 +485,79 @@ export default function App() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setDeleteTarget(null)}>Cancel</Button>
-          <Button color="error" variant="contained" disableElevation onClick={confirmDelete}>Delete</Button>
+          <Button color="error" variant="contained" onClick={confirmDelete}>Delete</Button>
         </DialogActions>
       </Dialog>
 
-      <Dialog open={Boolean(activePreview)} onClose={closePreview} fullWidth maxWidth="lg"
-        PaperProps={{ className: 'preview-dialog-paper' }}>
+      <Dialog open={Boolean(activePreview)} onClose={closePreview} fullWidth maxWidth="lg">
         {activePreview && <>
-          <DialogTitle className="preview-dialog-title">
-            <Box sx={{ minWidth: 0, flex: 1 }}>
-              <Typography component="div" variant="subtitle1" noWrap>{activePreview.name}</Typography>
-              <Typography variant="caption" color="text.secondary">{formatBytes(activePreview.size)}</Typography>
-            </Box>
-            <Tooltip title="Close">
-              <IconButton aria-label="Close preview" onClick={closePreview}><CloseIcon /></IconButton>
-            </Tooltip>
+          <DialogTitle>
+            <Stack direction="row" alignItems="center" spacing={2}>
+              <Box sx={{ minWidth: 0, flex: 1 }}>
+                <Typography component="div" variant="subtitle1">{activePreview.name}</Typography>
+                <Typography variant="caption" color="text.secondary">{formatBytes(activePreview.size)}</Typography>
+              </Box>
+              <Tooltip title="Close">
+                <IconButton aria-label="Close preview" onClick={closePreview}><CloseIcon /></IconButton>
+              </Tooltip>
+            </Stack>
           </DialogTitle>
-          <DialogContent dividers className={`preview-dialog-content ${isTextFile(activePreview) ? 'is-text-preview' : ''}`}>
-            {isImageFile(activePreview) && previewUrl && <img className="preview-image" src={previewUrl} alt={activePreview.name} />}
-            {isPdfFile(activePreview) && previewUrl && <iframe className="preview-pdf" src={previewUrl} title={activePreview.name} />}
-            {isVideoFile(activePreview) && previewUrl && <video className="preview-video" src={previewUrl} controls />}
-            {isAudioFile(activePreview) && previewUrl && <Box className="preview-audio"><AudioFileOutlinedIcon /><audio src={previewUrl} controls /></Box>}
+          <DialogContent dividers>
+            {isImageFile(activePreview) && previewUrl && (
+              <Box component="img" src={previewUrl} alt={activePreview.name}
+                sx={{ display: 'block', maxWidth: '100%', maxHeight: '70vh', objectFit: 'contain', mx: 'auto' }} />
+            )}
+            {isPdfFile(activePreview) && previewUrl && (
+              <Box component="iframe" src={previewUrl} title={activePreview.name}
+                sx={{ display: 'block', width: '100%', height: '70vh', border: 0 }} />
+            )}
+            {isVideoFile(activePreview) && previewUrl && (
+              <Box component="video" src={previewUrl} controls
+                sx={{ display: 'block', maxWidth: '100%', maxHeight: '70vh', mx: 'auto' }} />
+            )}
+            {isAudioFile(activePreview) && previewUrl && (
+              <Stack alignItems="center" spacing={2} sx={{ py: 4 }}>
+                <AudioFileOutlinedIcon />
+                <audio src={previewUrl} controls style={{ maxWidth: '100%' }} />
+              </Stack>
+            )}
             {isTextFile(activePreview) && (canEditPreview ? (
-              <TextField className="preview-editor" fullWidth multiline minRows={16} value={previewText}
+              <TextField fullWidth multiline minRows={16} value={previewText}
                 disabled={previewLoading || savingText} onChange={event => setPreviewText(event.target.value)}
                 inputProps={{ spellCheck: false, 'aria-label': 'Text file contents' }} />
-            ) : <pre className="preview-text">{previewText}</pre>)}
+            ) : (
+              <Box component="pre" sx={{ maxWidth: '100%', overflow: 'auto', whiteSpace: 'pre-wrap' }}>
+                {previewText}
+              </Box>
+            ))}
             {!isImageFile(activePreview) && !isPdfFile(activePreview) && !isVideoFile(activePreview) &&
               !isAudioFile(activePreview) && !isTextFile(activePreview) && (
-                <Box className="preview-unavailable">
+                <Stack alignItems="center" spacing={2} sx={{ py: 4 }}>
                   <InsertDriveFileOutlinedIcon />
                   <Typography color="text.secondary">Preview isn't available for this file type.</Typography>
-                  <Button variant="contained" disableElevation startIcon={<DownloadOutlinedIcon />}
+                  <Button variant="contained" startIcon={<DownloadOutlinedIcon />}
                     onClick={() => { downloadFile(activePreview); closePreview(); }}>Download file</Button>
-                </Box>
+                </Stack>
               )}
           </DialogContent>
-          {isTextFile(activePreview) && <DialogActions className="preview-dialog-actions">
-            {canEditPreview ? <>
-              <Typography variant="caption" color="text.secondary" className="preview-save-status">
-                {previewLoading ? 'Loading…' : savingText ? 'Saving…' : hasUnsavedChanges ? 'Unsaved changes' : 'Changes saved'}
-              </Typography>
-              <Button onClick={closePreview} disabled={savingText}>Cancel</Button>
-              <Button variant="contained" disableElevation onClick={saveTextFile}
-                disabled={previewLoading || savingText || !hasUnsavedChanges}>Save</Button>
-            </> : <>
-              <Typography variant="caption" color="text.secondary" className="preview-save-status">This file is too large to edit here.</Typography>
-              <Button onClick={() => downloadFile(activePreview)}>Download</Button>
-              <Button variant="contained" disableElevation onClick={closePreview}>Close</Button>
-            </>}
-          </DialogActions>}
+          {isTextFile(activePreview) && (
+            <DialogActions>
+              {canEditPreview ? <>
+                <Typography variant="caption" color="text.secondary" sx={{ mr: 'auto' }}>
+                  {previewLoading ? 'Loading…' : savingText ? 'Saving…' : hasUnsavedChanges ? 'Unsaved changes' : 'Changes saved'}
+                </Typography>
+                <Button onClick={closePreview} disabled={savingText}>Cancel</Button>
+                <Button variant="contained" onClick={saveTextFile}
+                  disabled={previewLoading || savingText || !hasUnsavedChanges}>Save</Button>
+              </> : <>
+                <Typography variant="caption" color="text.secondary" sx={{ mr: 'auto' }}>
+                  This file is too large to edit here.
+                </Typography>
+                <Button onClick={() => downloadFile(activePreview)}>Download</Button>
+                <Button variant="contained" onClick={closePreview}>Close</Button>
+              </>}
+            </DialogActions>
+          )}
         </>}
       </Dialog>
 
@@ -543,13 +570,13 @@ export default function App() {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => { setRestoreOpen(false); setPendingRestore(null); }}>Cancel</Button>
-          <Button variant="contained" disableElevation onClick={confirmRestore}>Restore</Button>
+          <Button variant="contained" onClick={confirmRestore}>Restore</Button>
         </DialogActions>
       </Dialog>
 
       <Snackbar open={notice.open} autoHideDuration={3500}
         onClose={() => setNotice(current => ({ ...current, open: false }))}>
-        <Alert severity={notice.severity} variant="filled"
+        <Alert severity={notice.severity}
           onClose={() => setNotice(current => ({ ...current, open: false }))}>{notice.message}</Alert>
       </Snackbar>
     </ThemeProvider>
