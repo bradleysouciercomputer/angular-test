@@ -38,6 +38,10 @@
           <span>Restore backup</span>
         </button>
       </mat-menu>
+      <button mat-stroked-button type="button" (click)="openCreateTextFile()">
+        <mat-icon>note_add</mat-icon>
+        New text file
+      </button>
       <button mat-flat-button color="primary" class="add-button" (click)="triggerFilePicker(filePicker)">
         <mat-icon>add</mat-icon>
         Add files
@@ -140,6 +144,48 @@
     <button mat-flat-button color="primary" [mat-dialog-close]="true">Restore</button>
   </mat-dialog-actions>
 </ng-template>
+
+
+<ng-template #createTextDialog>
+  <h2 mat-dialog-title>New text file</h2>
+  <mat-dialog-content>
+    <div class="create-text-fields">
+      <mat-form-field appearance="outline">
+        <mat-label>File name</mat-label>
+        <input
+          matInput
+          [value]="newTextName()"
+          (input)="updateNewTextName($any($event.target).value)"
+          maxlength="180"
+          autocomplete="off"
+        >
+        <mat-hint>Use .txt, .md, .json, or another text-file extension.</mat-hint>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Contents</mat-label>
+        <textarea
+          matInput
+          class="create-text-content"
+          [value]="newTextContent()"
+          (input)="updateNewTextContent($any($event.target).value)"
+          spellcheck="false"
+          placeholder="Start typing..."
+        ></textarea>
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      [disabled]="!newTextName().trim() || creatingTextFile()"
+      [mat-dialog-close]="true"
+    >Create</button>
+  </mat-dialog-actions>
+</ng-template>
+
 
 <ng-template #previewDialog>
   <div class="preview-header">
