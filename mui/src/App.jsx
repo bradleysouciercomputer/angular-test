@@ -9,7 +9,7 @@ import AudioFileOutlinedIcon from '@mui/icons-material/AudioFileOutlined';
 import BackupOutlinedIcon from '@mui/icons-material/BackupOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import DeleteIcon from '@mui/icons-material/Delete';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import DownloadOutlinedIcon from '@mui/icons-material/DownloadOutlined';
 import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined';
@@ -462,7 +462,7 @@ export default function App() {
                       <IconButton aria-label="Download file" onClick={() => downloadFile(file)}><DownloadOutlinedIcon /></IconButton>
                     </Tooltip>
                     <Tooltip title="Delete" placement="top">
-                      <IconButton aria-label="Delete file" onClick={() => setDeleteTarget(file)}><DeleteOutlineIcon /></IconButton>
+                      <IconButton aria-label="Delete file" onClick={() => setDeleteTarget(file)}><DeleteIcon /></IconButton>
                     </Tooltip>
                   </Stack>
                 </Box>
