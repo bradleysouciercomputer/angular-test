@@ -14,6 +14,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { LocalFileStore, VaultFile } from './local-file-store.service';
@@ -28,7 +30,9 @@ import { LocalFileStore, VaultFile } from './local-file-store.service';
     MatDialogModule,
     MatSnackBarModule,
     MatTooltipModule,
-    MatMenuModule
+    MatMenuModule,
+    MatFormFieldModule,
+    MatInputModule
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -43,6 +47,7 @@ export class AppComponent implements OnInit, OnDestroy {
   @ViewChild('deleteDialog') deleteDialog!: TemplateRef<unknown>;
   @ViewChild('previewDialog') previewDialog!: TemplateRef<unknown>;
   @ViewChild('restoreDialog') restoreDialog!: TemplateRef<unknown>;
+  @ViewChild('createTextDialog') createTextDialog!: TemplateRef<unknown>;
 
   readonly deletingFile = signal<VaultFile | null>(null);
   readonly pendingRestore = signal<VaultFile[] | null>(null);
@@ -54,6 +59,9 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly originalPreviewText = signal('');
   readonly previewLoading = signal(false);
   readonly savingText = signal(false);
+  readonly newTextName = signal('Untitled.txt');
+  readonly newTextContent = signal('');
+  readonly creatingTextFile = signal(false);
   readonly maxEditableTextBytes = 1_000_000;
 
   previewUrl = '';
@@ -144,6 +152,74 @@ export class AppComponent implements OnInit, OnDestroy {
       await this.loadFiles();
       this.snackBar.open('Some files could not be saved. Check available browser storage.', 'Dismiss', { duration: 4500 });
     }
+  }
+
+  openCreateTextFile(): void {
+    this.newTextName.set('Untitled.txt');
+    this.newTextContent.set('');
+    const dialogRef = this.dialog.open(this.createTextDialog, {
+      width: '560px',
+      maxWidth: 'calc(100vw - 32px)',
+      autoFocus: 'first-tabbable'
+    });
+
+    dialogRef.afterClosed().subscribe((confirmed: unknown) => {
+      if (confirmed === true) void this.saveCreatedTextFile();
+    });
+  }
+
+  async saveCreatedTextFile(): Promise<void> {
+    if (this.creatingTextFile()) return;
+
+    let name = this.newTextName().trim();
+    if (!name) {
+      this.snackBar.open('Enter a file name.', 'Dismiss', { duration: 2500 });
+      return;
+    }
+
+    if (/[\\/\\u0000]/.test(name)) {
+      this.snackBar.open('File names cannot contain slashes.', 'Dismiss', { duration: 3000 });
+      return;
+    }
+
+    if (!name.includes('.')) name += '.txt';
+
+    this.creatingTextFile.set(true);
+    try {
+      const content = this.newTextContent();
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const now = Date.now();
+      const file: VaultFile = {
+        id: crypto.randomUUID(),
+        name,
+        type: 'text/plain',
+        size: blob.size,
+        lastModified: now,
+        addedAt: now,
+        folderId: null,
+        favorite: false,
+        trashed: false,
+        blob
+      };
+
+      await this.store.saveFile(file);
+      await this.loadFiles();
+      this.snackBar.open('Text file created', 'Dismiss', { duration: 2200 });
+      this.openPreview(file);
+    } catch (error) {
+      console.error('Could not create text file', error);
+      this.snackBar.open('Could not create this file. Check available browser storage.', 'Dismiss', { duration: 4000 });
+    } finally {
+      this.creatingTextFile.set(false);
+    }
+  }
+
+  updateNewTextName(value: string): void {
+    this.newTextName.set(value);
+  }
+
+  updateNewTextContent(value: string): void {
+    this.newTextContent.set(value);
   }
 
   removeFile(file: VaultFile): void {
