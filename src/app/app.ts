@@ -177,7 +177,7 @@ export class AppComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (/[\\/\\u0000]/.test(name)) {
+    if (name.includes('/') || name.includes('\\\\') || name.includes('\\0')) {
       this.snackBar.open('File names cannot contain slashes.', 'Dismiss', { duration: 3000 });
       return;
     }
