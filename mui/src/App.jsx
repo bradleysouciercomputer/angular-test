@@ -205,9 +205,14 @@ export default function App() {
   useEffect(() => { void loadFiles(); }, [loadFiles]);
   useEffect(() => {
     document.body.classList.toggle('dark-mode', mode === 'dark');
+    document.body.style.setProperty('--mui-divider', theme.palette.divider);
+    document.body.style.setProperty('--mui-text-primary', theme.palette.text.primary);
+    document.body.style.setProperty('--mui-text-secondary', theme.palette.text.secondary);
+    document.body.style.setProperty('--mui-preview-background', mode === 'dark' ? '#25262a' : '#f8f9fa');
+    document.body.style.setProperty('--mui-editor-background', theme.palette.background.paper);
     try { localStorage.setItem(THEME_KEY, mode); }
     catch (error) { console.warn('Could not save the theme preference', error); }
-  }, [mode]);
+  }, [mode, theme]);
 
   useEffect(() => {
     if (!activePreview) { setPreviewUrl(''); return undefined; }
