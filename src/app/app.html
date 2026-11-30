@@ -93,6 +93,16 @@
               <button
                 mat-icon-button
                 type="button"
+                aria-label="Rename file"
+                matTooltip="Rename"
+                matTooltipPosition="above"
+                (click)="renameFile(file)"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                type="button"
                 aria-label="Download file"
                 matTooltip="Download"
                 matTooltipPosition="above"
@@ -183,6 +193,36 @@
       [disabled]="!newTextName().trim() || creatingTextFile()"
       [mat-dialog-close]="true"
     >Create</button>
+  </mat-dialog-actions>
+</ng-template>
+
+
+
+<ng-template #renameDialog>
+  <h2 mat-dialog-title>Rename file</h2>
+  <mat-dialog-content>
+    <div class="rename-fields">
+      <mat-form-field appearance="outline">
+        <mat-label>File name</mat-label>
+        <input
+          matInput
+          [value]="renameFileName()"
+          (input)="updateRenameFileName($any($event.target).value)"
+          maxlength="180"
+          autocomplete="off"
+        >
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      [disabled]="!renameFileName().trim() || savingRename()"
+      [mat-dialog-close]="true"
+    >Save</button>
   </mat-dialog-actions>
 </ng-template>
 
