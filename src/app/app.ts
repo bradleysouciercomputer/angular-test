@@ -208,8 +208,8 @@ export class AppComponent implements OnInit, OnDestroy {
 
       await this.store.saveFile(file);
       await this.loadFiles();
-      this.snackBar.open('Text file created', 'Dismiss', { duration: 2200 });
       this.openPreview(file);
+      this.snackBar.open('Text file created', 'Dismiss', { duration: 2200 });
     } catch (error) {
       console.error('Could not create text file', error);
       this.snackBar.open('Could not create this file. Check available browser storage.', 'Dismiss', { duration: 4000 });
