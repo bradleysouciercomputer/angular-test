@@ -250,13 +250,22 @@ export class AppComponent implements OnInit, OnDestroy {
     this.renameFileName.set(value);
   }
 
+  isValidRenameFileName(): boolean {
+    const name = this.renameFileName().trim();
+    return name.length > 0 &&
+      name.length <= 180 &&
+      !name.includes('/') &&
+      !name.includes('\\') &&
+      !name.includes('\0');
+  }
+
   private async saveRenamedFile(file: VaultFile, name: string): Promise<void> {
     if (!name) {
       this.snackBar.open('Enter a file name.', 'Dismiss', { duration: 2500 });
       return;
     }
 
-    if (name.length > 180 || name.includes('/') || name.includes('\\\\') || name.includes('\\0')) {
+    if (!this.isValidRenameFileName()) {
       this.snackBar.open('That file name is not valid.', 'Dismiss', { duration: 3000 });
       return;
     }
