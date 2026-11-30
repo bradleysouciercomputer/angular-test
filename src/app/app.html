@@ -220,7 +220,7 @@
       mat-flat-button
       color="primary"
       type="button"
-      [disabled]="!renameFileName().trim() || savingRename()"
+      [disabled]="!isValidRenameFileName() || savingRename()"
       [mat-dialog-close]="true"
     >Save</button>
   </mat-dialog-actions>
