@@ -48,6 +48,7 @@ export class AppComponent implements OnInit, OnDestroy {
   @ViewChild('previewDialog') previewDialog!: TemplateRef<unknown>;
   @ViewChild('restoreDialog') restoreDialog!: TemplateRef<unknown>;
   @ViewChild('createTextDialog') createTextDialog!: TemplateRef<unknown>;
+  @ViewChild('renameDialog') renameDialog!: TemplateRef<unknown>;
 
   readonly deletingFile = signal<VaultFile | null>(null);
   readonly pendingRestore = signal<VaultFile[] | null>(null);
@@ -62,6 +63,9 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly newTextName = signal('Untitled.txt');
   readonly newTextContent = signal('');
   readonly creatingTextFile = signal(false);
+  readonly renamingFile = signal<VaultFile | null>(null);
+  readonly renameFileName = signal('');
+  readonly savingRename = signal(false);
   readonly maxEditableTextBytes = 1_000_000;
 
   previewUrl = '';
@@ -220,6 +224,56 @@ export class AppComponent implements OnInit, OnDestroy {
 
   updateNewTextContent(value: string): void {
     this.newTextContent.set(value);
+  }
+
+
+  renameFile(file: VaultFile): void {
+    this.renamingFile.set(file);
+    this.renameFileName.set(file.name);
+    const dialogRef = this.dialog.open(this.renameDialog, {
+      width: '420px',
+      maxWidth: 'calc(100vw - 32px)',
+      autoFocus: 'first-tabbable'
+    });
+
+    dialogRef.afterClosed().subscribe(async (confirmed: unknown) => {
+      const target = this.renamingFile();
+      const newName = this.renameFileName().trim();
+      this.renamingFile.set(null);
+      if (confirmed === true && target) {
+        await this.saveRenamedFile(target, newName);
+      }
+    });
+  }
+
+  updateRenameFileName(value: string): void {
+    this.renameFileName.set(value);
+  }
+
+  private async saveRenamedFile(file: VaultFile, name: string): Promise<void> {
+    if (!name) {
+      this.snackBar.open('Enter a file name.', 'Dismiss', { duration: 2500 });
+      return;
+    }
+
+    if (name.length > 180 || name.includes('/') || name.includes('\\\\') || name.includes('\\0')) {
+      this.snackBar.open('That file name is not valid.', 'Dismiss', { duration: 3000 });
+      return;
+    }
+
+    if (name === file.name) return;
+
+    this.savingRename.set(true);
+    try {
+      await this.store.saveFile({ ...file, name });
+      await this.loadFiles();
+      this.snackBar.open('File renamed', 'Dismiss', { duration: 2200 });
+    } catch (error) {
+      console.error('Could not rename local file', error);
+      this.snackBar.open('Could not rename this file.', 'Dismiss', { duration: 3500 });
+    } finally {
+      this.savingRename.set(false);
+    }
   }
 
   removeFile(file: VaultFile): void {
