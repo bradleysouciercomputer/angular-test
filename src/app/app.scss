@@ -401,3 +401,9 @@
     flex-wrap: wrap;
   }
 }
+
+.rename-fields,
+.rename-fields mat-form-field {
+  display: block;
+  width: 100%;
+}
