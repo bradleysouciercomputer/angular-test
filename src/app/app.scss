@@ -402,7 +402,10 @@
   }
 }
 
-.rename-fields,
+.rename-fields {
+  padding-top: 8px;
+}
+
 .rename-fields mat-form-field {
   display: block;
   width: 100%;
